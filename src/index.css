@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* 🌌 Theseu Symbiotic Color System */
+    --neural-green: 151 100% 50%;
+    --ai-blue: 207 100% 50%;
+    --symbiosis-purple: 261 100% 67%;
+    --dark-void: 240 25% 4%;
+    --void-lighter: 240 20% 8%;
+    --void-light: 240 15% 12%;
+    
+    /* Base tokens */
+    --background: 240 25% 4%;
+    --foreground: 0 0% 98%;
+    --card: 240 20% 8%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 15% 12%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 261 100% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 15% 15%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 15% 12%;
+    --muted-foreground: 0 0% 65%;
+    --accent: 207 100% 50%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 62.8% 50.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 15% 18%;
+    --input: 240 15% 15%;
+    --ring: 261 100% 67%;
+    --radius: 0.75rem;
+    
+    /* Sidebar */
+    --sidebar-background: 240 20% 8%;
+    --sidebar-foreground: 0 0% 95%;
+    --sidebar-primary: 261 100% 67%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 15% 15%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 15% 18%;
+    --sidebar-ring: 261 100% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer utilities {
+  /* 🧠 Neural Pulse Animation */
+  @keyframes neural-pulse {
+    0%, 100% {
+      opacity: 1;
+      box-shadow: 0 0 20px hsl(var(--neural-green) / 0.5);
+    }
+    50% {
+      opacity: 0.8;
+      box-shadow: 0 0 30px hsl(var(--neural-green) / 0.7);
+    }
+  }
+  
+  /* 🔵 AI Data Stream */
+  @keyframes data-stream {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+  
+  /* 🟣 Symbiotic Fusion */
+  @keyframes symbiotic-fusion {
+    0%, 100% {
+      filter: hue-rotate(0deg) brightness(1);
+    }
+    50% {
+      filter: hue-rotate(10deg) brightness(1.1);
+    }
+  }
+  
+  /* ✨ Shimmer Effect */
+  @keyframes shimmer {
+    0% {
+      background-position: -1000px 0;
+    }
+    100% {
+      background-position: 1000px 0;
+    }
+  }
+  
+  /* 🌊 Float Animation */
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  
+  /* Apply animations */
+  .neural-active {
+    animation: neural-pulse 2s ease-in-out infinite;
+  }
+  
+  .ai-stream {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--ai-blue) / 0.3),
+      hsl(var(--ai-blue) / 0.6),
+      hsl(var(--ai-blue) / 0.3)
+    );
+    background-size: 200% 100%;
+    animation: data-stream 3s ease infinite;
+  }
+  
+  .symbiosis-glow {
+    animation: symbiotic-fusion 4s ease-in-out infinite;
+  }
+  
+  .shimmer-effect {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      hsl(var(--primary) / 0.1),
+      transparent
+    );
+    background-size: 1000px 100%;
+    animation: shimmer 3s infinite;
+  }
+  
+  .float-animation {
+    animation: float 3s ease-in-out infinite;
+  }
+  
+  /* 🎨 Gradient Backgrounds */
+  .bg-neural {
+    background: linear-gradient(135deg, 
+      hsl(var(--neural-green) / 0.1), 
+      hsl(var(--neural-green) / 0.05)
+    );
+  }
+  
+  .bg-ai {
+    background: linear-gradient(135deg, 
+      hsl(var(--ai-blue) / 0.1), 
+      hsl(var(--ai-blue) / 0.05)
+    );
+  }
+  
+  .bg-symbiosis {
+    background: linear-gradient(135deg, 
+      hsl(var(--symbiosis-purple) / 0.1), 
+      hsl(var(--symbiosis-purple) / 0.05)
+    );
+  }
+  
+  /* 🔮 Glow Effects */
+  .glow-neural {
+    box-shadow: 0 0 20px hsl(var(--neural-green) / 0.3);
+  }
+  
+  .glow-ai {
+    box-shadow: 0 0 20px hsl(var(--ai-blue) / 0.3);
+  }
+  
+  .glow-symbiosis {
+    box-shadow: 0 0 20px hsl(var(--symbiosis-purple) / 0.3);
+  }
+}

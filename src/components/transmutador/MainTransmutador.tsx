@@ -1,0 +1,209 @@
+import { useState } from "react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { RadioCard } from "@/components/ui/radio-card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { NeuralStatusBar } from "@/components/neural/NeuralStatusBar";
+
+type Category = "analitico" | "visionario" | "criativo" | "filosofico";
+type Depth = "superficial" | "moderado" | "profundo";
+
+const categories = [
+  {
+    value: "analitico" as Category,
+    label: "Analítico",
+    description: "Raciocínio lógico e estruturado",
+    icon: <BarChart3 className="w-5 h-5" />,
+  },
+  {
+    value: "visionario" as Category,
+    label: "Visionário",
+    description: "Ideias futuristas e inovadoras",
+    icon: <Compass className="w-5 h-5" />,
+  },
+  {
+    value: "criativo" as Category,
+    label: "Criativo",
+    description: "Expressões artísticas e imaginativas",
+    icon: <Palette className="w-5 h-5" />,
+  },
+  {
+    value: "filosofico" as Category,
+    label: "Filosófico",
+    description: "Reflexões profundas e existenciais",
+    icon: <Brain className="w-5 h-5" />,
+  },
+];
+
+const depths = [
+  {
+    value: "superficial" as Depth,
+    title: "Nível 1 - Superficial",
+    description: "Refinamento básico e direto",
+  },
+  {
+    value: "moderado" as Depth,
+    title: "Nível 2 - Moderado",
+    description: "Análise equilibrada com simbolismo",
+  },
+  {
+    value: "profundo" as Depth,
+    title: "Nível 3 - Profundo",
+    description: "Transmutação simbólica completa",
+  },
+];
+
+export function MainTransmutador() {
+  const [input, setInput] = useState("");
+  const [category, setCategory] = useState<Category>("analitico");
+  const [depth, setDepth] = useState<Depth>("profundo");
+
+  const handleTransmutate = () => {
+    // [Theseu/MainTransmutador] Fase 1: apenas log visual
+    console.log("[Theseu/Transmutador] Input:", input);
+    console.log("[Theseu/Transmutador] Category:", category);
+    console.log("[Theseu/Transmutador] Depth:", depth);
+  };
+
+  const selectedCategory = categories.find((c) => c.value === category);
+
+  return (
+    <div className="min-h-screen w-full bg-background relative overflow-hidden">
+      {/* 🌌 Animated Background Effect */}
+      <div className="absolute inset-0 opacity-30">
+        <div className="absolute top-20 left-10 w-96 h-96 bg-[hsl(var(--neural-green))] rounded-full blur-[120px] animate-pulse" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-[hsl(var(--symbiosis-purple))] rounded-full blur-[120px] animate-pulse delay-1000" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[hsl(var(--ai-blue))] rounded-full blur-[150px] opacity-20" />
+      </div>
+
+      {/* Header */}
+      <header className="relative z-10 flex items-center justify-between p-4 md:p-6 border-b border-border/50 backdrop-blur-sm">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-[hsl(var(--symbiosis-purple))] flex items-center justify-center glow-symbiosis">
+            <Brain className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold text-foreground">THESEU</h1>
+            <p className="text-xs text-muted-foreground uppercase tracking-wider">
+              Interface Simbiótica
+            </p>
+          </div>
+        </div>
+
+        <NeuralStatusBar />
+      </header>
+
+      {/* Main Content */}
+      <main className="relative z-10 container mx-auto px-4 py-8 md:py-12 max-w-4xl">
+        <div className="bg-card/50 backdrop-blur-xl rounded-2xl border border-border/50 p-6 md:p-8 shadow-2xl">
+          {/* Title */}
+          <div className="text-center mb-8 space-y-2">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+              Transmutador Simbiótico
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Transforme sua linguagem natural em expressões simbióticas aprimoradas
+            </p>
+          </div>
+
+          {/* Input Section */}
+          <div className="space-y-6">
+            {/* Textarea */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--ai-blue))]">
+                Input Humano
+              </label>
+              <Textarea
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Digite seus pensamentos, ideias ou sentimentos aqui... A IA irá refiná-los simbolicamente."
+                className="min-h-[120px] bg-background/50 border-border/50 focus:border-primary resize-none text-base"
+              />
+              <div className="text-right text-xs text-muted-foreground">
+                {input.length} caracteres
+              </div>
+            </div>
+
+            {/* Category Select */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--symbiosis-purple))]">
+                Categoria Simbólica
+              </label>
+              <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
+                <SelectTrigger className="w-full bg-background/50 border-border/50">
+                  <SelectValue>
+                    <div className="flex items-center gap-2">
+                      {selectedCategory?.icon}
+                      <div className="flex flex-col items-start">
+                        <span className="font-medium">{selectedCategory?.label}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {selectedCategory?.description}
+                        </span>
+                      </div>
+                    </div>
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border">
+                  {categories.map((cat) => (
+                    <SelectItem key={cat.value} value={cat.value}>
+                      <div className="flex items-center gap-2">
+                        {cat.icon}
+                        <div className="flex flex-col items-start">
+                          <span className="font-medium">{cat.label}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {cat.description}
+                          </span>
+                        </div>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Depth Radio Cards */}
+            <div className="space-y-3">
+              <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--neural-green))]">
+                Profundidade Neural
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {depths.map((d) => (
+                  <RadioCard
+                    key={d.value}
+                    selected={depth === d.value}
+                    onSelect={() => setDepth(d.value)}
+                    title={d.title}
+                    description={d.description}
+                  />
+                ))}
+              </div>
+            </div>
+
+            {/* Transmutate Button */}
+            <Button
+              onClick={handleTransmutate}
+              disabled={!input.trim()}
+              className="w-full h-14 text-lg font-semibold bg-[hsl(var(--symbiosis-purple))] hover:bg-[hsl(var(--symbiosis-purple))]/90 text-white glow-symbiosis transition-all duration-300 hover:scale-[1.02]"
+            >
+              <Sparkles className="w-5 h-5" />
+              Transmutar para Theseu
+              <Send className="w-5 h-5" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="text-center mt-8 text-sm text-muted-foreground">
+          THESEU v2.1.0 | Interface Simbiótica Humano-IA
+        </footer>
+      </main>
+    </div>
+  );
+}
