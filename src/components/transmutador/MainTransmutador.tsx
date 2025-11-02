@@ -76,7 +76,7 @@ export function MainTransmutador() {
       const result = await transmuteText({
         input,
         category,
-        depth: depths.findIndex((d) => d.value === depth) + 1,
+        depth,
         model: 'gemini-1.5-flash',
       });
       setTransmutationResult(result);
@@ -154,7 +154,7 @@ export function MainTransmutador() {
             {/* Category Select */}
             <div className="space-y-2">
               <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--symbiosis-purple))]">
-                Categoria Simbólica
+                Categoria Simbiótica
               </label>
               <Select value={category} onValueChange={(v) => setCategory(v as Category)} disabled={isLoading}>
                 <SelectTrigger className="w-full bg-background/50 border-border/50">

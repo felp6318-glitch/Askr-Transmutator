@@ -5,7 +5,7 @@ import { useTheseuStore } from '@/lib/store/theseuStore';
 interface TransmuteParams {
   input: string;
   category: string;
-  depth: number;
+  depth: string;
   model: string;
 }
 
