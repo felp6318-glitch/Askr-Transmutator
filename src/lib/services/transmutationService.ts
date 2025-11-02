@@ -13,7 +13,7 @@ interface SaveTransmutationParams {
   input: string;
   output: string;
   category: string;
-  depth: number;
+  depth: string; // Alterado de number para string para corresponder ao estado do componente
 }
 
 // 🚀 TRANSMUTAR TEXTO – Chamada via Edge Function
@@ -31,6 +31,7 @@ export async function transmuteText({ input, category, depth, model }: Transmute
     useTheseuStore.getState().setNeuralStatus('done');
     console.log('[Theseu/Transmute] Transmutação completa.');
     
+    // A função invoke retorna o corpo da resposta diretamente
     return data.output;
   } catch (error: any) {
     console.error('[Theseu/Transmute]', error.message);
@@ -49,6 +50,14 @@ export async function saveTransmutation({ input, output, category, depth }: Save
     return;
   }
 
+  // Mapeia o valor de string do depth para o integer correspondente no DB
+  const depthMap: { [key: string]: number } = {
+    superficial: 1,
+    moderado: 2,
+    profundo: 3,
+  };
+  const depthAsInteger = depthMap[depth] || 3; // Default para 3 se algo der errado
+
   console.log('[Theseu/DB] Gravando memória simbólica...');
 
   const { error } = await supabase.from('transmutations').insert({
@@ -56,7 +65,7 @@ export async function saveTransmutation({ input, output, category, depth }: Save
     input,
     output,
     category,
-    depth,
+    depth: depthAsInteger,
     model,
   });
 

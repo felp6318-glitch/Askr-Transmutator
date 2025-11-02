@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NeuralStatusBar } from "@/components/neural/NeuralStatusBar";
-import { transmuteText } from "@/lib/services/transmutationService";
+import { transmuteText, saveTransmutation } from "@/lib/services/transmutationService";
 import { toast } from "sonner";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
@@ -81,6 +82,22 @@ export function MainTransmutador() {
       });
       setTransmutationResult(result);
       toast.success("Transmutação concluída com sucesso!");
+
+      // Persistir o resultado no banco de dados de forma assíncrona
+      try {
+        await saveTransmutation({
+          input,
+          output: result,
+          category,
+          depth,
+        });
+      } catch (saveError: any) {
+        console.error("[Theseu/Transmutador] Erro ao salvar transmutação:", saveError);
+        toast.error("Falha ao salvar a transmutação.", {
+          description: "Seu resultado foi gerado, mas não pôde ser salvo no histórico.",
+        });
+      }
+
     } catch (error: any) {
       console.error("[Theseu/Transmutador] Erro na transmutação:", error);
       toast.error("Falha na transmutação.", {
@@ -115,8 +132,6 @@ export function MainTransmutador() {
             </p>
           </div>
         </div>
-
-        <NeuralStatusBar />
       </header>
 
       {/* Main Content */}
@@ -228,6 +243,29 @@ export function MainTransmutador() {
             </Button>
           </div>
         </div>
+
+        {/* Result Section */}
+        <AnimatePresence>
+          {transmutationResult && (
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -20, scale: 0.98 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="mt-8 bg-card/50 backdrop-blur-xl rounded-2xl border border-border/50 p-6 md:p-8 shadow-2xl"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <Sparkles className="w-6 h-6 text-[hsl(var(--symbiosis-purple))]" />
+                <h3 className="text-2xl font-bold text-foreground">
+                  Output Simbiótico
+                </h3>
+              </div>
+              <div className="prose prose-invert max-w-none text-lg text-foreground/90 italic leading-relaxed">
+                <p>{transmutationResult}</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Footer */}
         <footer className="text-center mt-8 text-sm text-muted-foreground">
