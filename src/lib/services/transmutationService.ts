@@ -1,4 +1,4 @@
-// [Theseu/Transmutation] Serviços de transmutação simbiótica
+// [Askr/Transmutation] Serviços de transmutação simbiótica
 import { supabase } from '@/integrations/supabase/client';
 import { useTheseuStore } from '@/lib/store/theseuStore';
 
@@ -18,7 +18,7 @@ interface SaveTransmutationParams {
 
 // 🚀 TRANSMUTAR TEXTO – Chamada via Edge Function
 export async function transmuteText({ input, category, depth, model }: TransmuteParams): Promise<string> {
-  console.log('[Theseu/Transmute] Iniciando transmutação simbiótica...');
+  console.log('[Askr/Transmute] Iniciando transmutação simbiótica...');
   useTheseuStore.getState().setNeuralStatus('processing');
 
   try {
@@ -29,12 +29,12 @@ export async function transmuteText({ input, category, depth, model }: Transmute
     if (error) throw error;
 
     useTheseuStore.getState().setNeuralStatus('done');
-    console.log('[Theseu/Transmute] Transmutação completa.');
+    console.log('[Askr/Transmute] Transmutação completa.');
     
     // A função invoke retorna o corpo da resposta diretamente
     return data.output;
   } catch (error: any) {
-    console.error('[Theseu/Transmute]', error.message);
+    console.error('[Askr/Transmute]', error.message);
     useTheseuStore.getState().setNeuralStatus('idle');
     throw error;
   }
@@ -46,7 +46,7 @@ export async function saveTransmutation({ input, output, category, depth }: Save
   const model = useTheseuStore.getState().activeModel;
 
   if (!user) {
-    console.error('[Theseu/DB] Usuário não autenticado');
+    console.error('[Askr/DB] Usuário não autenticado');
     return;
   }
 
@@ -58,7 +58,7 @@ export async function saveTransmutation({ input, output, category, depth }: Save
   };
   const depthAsInteger = depthMap[depth] || 3; // Default para 3 se algo der errado
 
-  console.log('[Theseu/DB] Gravando memória simbólica...');
+  console.log('[Askr/DB] Gravando memória simbólica...');
 
   const { error } = await supabase.from('transmutations').insert({
     user_id: user.id,
@@ -70,11 +70,11 @@ export async function saveTransmutation({ input, output, category, depth }: Save
   });
 
   if (error) {
-    console.error('[Theseu/DB]', error.message);
+    console.error('[Askr/DB]', error.message);
     throw error;
   }
 
-  console.log('[Theseu/DB] Memória simbólica gravada.');
+  console.log('[Askr/DB] Memória simbólica gravada.');
 }
 
 // 🧠 BUSCAR HISTÓRICO SIMBÓLICO – Supabase
@@ -82,11 +82,11 @@ export async function fetchTransmutationHistory() {
   const user = useTheseuStore.getState().user;
 
   if (!user) {
-    console.error('[Theseu/History] Usuário não autenticado');
+    console.error('[Askr/History] Usuário não autenticado');
     return [];
   }
 
-  console.log('[Theseu/History] Acessando memória simbólica...');
+  console.log('[Askr/History] Acessando memória simbólica...');
 
   const { data, error } = await supabase
     .from('transmutations')
@@ -95,10 +95,10 @@ export async function fetchTransmutationHistory() {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('[Theseu/History]', error.message);
+    console.error('[Askr/History]', error.message);
     return [];
   }
 
-  console.log('[Theseu/History] Memórias recuperadas:', data.length);
+  console.log('[Askr/History] Memórias recuperadas:', data.length);
   return data;
 }

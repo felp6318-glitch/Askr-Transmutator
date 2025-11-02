@@ -1,5 +1,5 @@
 // @ts-nocheck
-// [Theseu/EdgeFunction] Transmutação Simbiótica IA - Versão com API Real (Google Gemini)
+// [Askr/EdgeFunction] Transmutação Simbiótica IA - Versão com API Real (Google Gemini)
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -27,7 +27,7 @@ function buildSymbioticPrompt(input: string, category: string, depth: string): s
   };
 
   return `
-    Você é Theseu, um transmutador simbiótico de linguagem humano-IA. Sua função é receber um texto humano e refiná-lo em uma expressão mais elevada, seguindo as diretrizes de categoria e profundidade.
+    Você é Askr, um transmutador simbiótico de linguagem humano-IA. Sua função é receber um texto humano e refiná-lo em uma expressão mais elevada, seguindo as diretrizes de categoria e profundidade.
 
     **Tarefa:**
     Transmute o texto do usuário abaixo.
@@ -52,7 +52,7 @@ serve(async (req) => {
 
   // Verificar se a chave de API está configurada
   if (!GEMINI_API_KEY) {
-    console.error('[Theseu/Transmute] Erro: GEMINI_API_KEY não está configurada.');
+    console.error('[Askr/Transmute] Erro: GEMINI_API_KEY não está configurada.');
     return new Response(
       JSON.stringify({ error: 'Configuração do servidor incompleta.' }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
@@ -74,7 +74,7 @@ serve(async (req) => {
       });
     }
 
-    console.log('[Theseu/Transmute] Recebido:', { input, category, depth, model });
+    console.log('[Askr/Transmute] Recebido:', { input, category, depth, model });
 
     // 2. Construção do Prompt
     const prompt = buildSymbioticPrompt(input, category, depth);
@@ -96,7 +96,7 @@ serve(async (req) => {
 
     if (!response.ok) {
       const errorBody = await response.text();
-      console.error('[Theseu/Transmute] Erro da API Gemini:', response.status, errorBody);
+      console.error('[Askr/Transmute] Erro da API Gemini:', response.status, errorBody);
       throw new Error(`Falha na comunicação com a IA: ${response.statusText}`);
     }
 
@@ -106,18 +106,18 @@ serve(async (req) => {
     const output = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!output) {
-      console.error('[Theseu/Transmute] Resposta da IA em formato inesperado:', JSON.stringify(data, null, 2));
+      console.error('[Askr/Transmute] Resposta da IA em formato inesperado:', JSON.stringify(data, null, 2));
       throw new Error('A IA retornou uma resposta vazia ou em formato inválido.');
     }
 
-    console.log('[Theseu/Transmute] Transmutação concluída.');
+    console.log('[Askr/Transmute] Transmutação concluída.');
 
     return new Response(
       JSON.stringify({ output }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
-    console.error('[Theseu/Transmute] Erro:', error);
+    console.error('[Askr/Transmute] Erro:', error);
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido na transmutação';
     return new Response(
       JSON.stringify({ error: errorMessage }),

@@ -92,14 +92,14 @@ export function MainTransmutador() {
           depth,
         });
       } catch (saveError: any) {
-        console.error("[Theseu/Transmutador] Erro ao salvar transmutação:", saveError);
+        console.error("[Askr/Transmutador] Erro ao salvar transmutação:", saveError);
         toast.error("Falha ao salvar a transmutação.", {
           description: "Seu resultado foi gerado, mas não pôde ser salvo no histórico.",
         });
       }
 
     } catch (error: any) {
-      console.error("[Theseu/Transmutador] Erro na transmutação:", error);
+      console.error("[Askr/Transmutador] Erro na transmutação:", error);
       toast.error("Falha na transmutação.", {
         description: error.message || "Não foi possível conectar com a IA. Tente novamente.",
       });
@@ -126,7 +126,7 @@ export function MainTransmutador() {
             <Brain className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-foreground">THESEU</h1>
+            <h1 className="text-xl font-bold text-foreground">ASKR</h1>
             <p className="text-xs text-muted-foreground uppercase tracking-wider">
               Interface Simbiótica
             </p>
@@ -236,7 +236,7 @@ export function MainTransmutador() {
               ) : (
                 <>
                   <Sparkles className="w-5 h-5" />
-                  Transmutar para Theseu
+                  Transmutar para Askr
                   <Send className="w-5 h-5" />
                 </>
               )}
@@ -269,7 +269,7 @@ export function MainTransmutador() {
 
         {/* Footer */}
         <footer className="text-center mt-8 text-sm text-muted-foreground">
-          THESEU v2.1.0 | Interface Simbiótica Humano-IA
+          ASKR v2.1.0 | Interface Simbiótica Humano-IA
         </footer>
       </main>
     </div>
