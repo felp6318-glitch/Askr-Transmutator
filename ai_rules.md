@@ -1,6 +1,6 @@
 ## Objetivo do Produto
 
-Construir o **Theseu**, um transmutador simbiótico humano-IA que transforma entradas textuais humanas em expressões refinadas (poéticas, analíticas ou filosóficas), usando múltiplos modelos de IA em pipeline cooperativo.  
+Construir o **Askr**, um transmutador simbiótico humano-IA que transforma entradas textuais humanas em expressões refinadas (poéticas, analíticas ou filosóficas), usando múltiplos modelos de IA em pipeline cooperativo.  
 **Objetivo imediato:** ativar transmutador IA funcional com chamada real via **Edge Function + Supabase**, usando **APIs diretas (ex: Google Gemini API)**.  
 Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS ≥8.
 
@@ -25,17 +25,18 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 - **UI/UX:** Estrutura visual completa, responsiva, com sistema de design simbiótico (cores, animações) e navegação entre estados (`neural`/`ai`/`symbiosis`).
 - **Backend:** Banco de dados Supabase com tabelas (`users`, `transmutations`, `symbiosis_patterns`) e RLS ativo.
 - **Estado:** Zustand store configurado.
-- **Auth:** Login anônimo funcional via `authService`.
-- **Serviços:** Estrutura de serviços (`transmutationService`) pronta para uso.
+- **Auth:** Login anônimo funcional via `authService` e ativado na inicialização do `App.tsx`.
+- **Serviços:** Estrutura de serviços (`transmutationService`) completa.
+- **Transmutação IA (Real):** A Edge Function `transmute` está implementada e realiza chamadas reais à API do Google Gemini, incluindo validação de input e construção de prompt simbiótico.
+- **Persistência:** O `transmutationService` salva o input/output na tabela `transmutations` após uma transmutação bem-sucedida.
 
 ### ⚠️ **Mockup/Placeholder (Simulado)**
-- **Transmutação IA:** A Edge Function `transmute` retorna texto simulado, sem chamada real a uma API de IA.
 - **Monitoramento de IA:** O `IaConnectedPanel` exibe status e latência simulados do `ModelManager`.
 - **Histórico Simbiótico:** O `SimbioseAtivaPanel` utiliza dados *hardcoded* e não busca do banco de dados.
 - **Padrões de Simbiose:** A tabela `symbiosis_patterns` existe, mas não é utilizada.
 
 ### ❌ **Planejado mas Não Implementado**
-- **Integração Real com IA:** Nenhuma chamada real a APIs como Gemini, Claude ou GPT-4.
+- **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`. (Próxima tarefa)
 - **Inteligência Reativa:** Sem monitoramento de input em tempo real (WebSocket/SSE) ou aprendizado de estilo do usuário.
 - **Cache:** Redis para cache contextual não implementado.
 - **Fallback de Modelos:** O fallback entre modelos de IA é apenas visual, sem lógica real.
@@ -48,12 +49,12 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 *Objetivo: Realizar a primeira transmutação real de ponta a ponta.*
 
 #### **Tarefas Técnicas:**
-1.  **Auth:** Ativar a autenticação anônima na inicialização do aplicativo para obter um `user_id`.
-2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (ex: Google Gemini), usando secrets do Supabase.
-3.  **UI (Transmutador):** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`, que por sua vez invoca a Edge Function. Implementar estados de loading.
-4.  **UI (Resultado):** Exibir o resultado da transmutação (output da IA) na interface, com uma animação sutil.
-5.  **Backend (Persistência):** Após receber o output, chamar `saveTransmutation` para salvar a transmutação completa (`input`, `output`, `user_id`, etc.) na tabela `transmutations`.
-6.  **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`.
+1.  **Auth:** Ativar a autenticação anônima na inicialização do aplicativo para obter um `user_id`. **(CONCLUÍDO)**
+2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (ex: Google Gemini), usando secrets do Supabase. **(CONCLUÍDO)**
+3.  **UI (Transmutador):** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`, que por sua vez invoca a Edge Function. Implementar estados de loading. **(CONCLUÍDO)**
+4.  **UI (Resultado):** Exibir o resultado da transmutação (output da IA) na interface, com uma animação sutil. **(CONCLUÍDO)**
+5.  **Backend (Persistência):** Após receber o output, chamar `saveTransmutation` para salvar a transmutação completa (`input`, `output`, `user_id`, etc.) na tabela `transmutations`. **(CONCLUÍDO)**
+6.  **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`. **(PENDENTE)**
 
 #### **Pontos de Atenção:**
 - **UX:** Usar `sonner` para toasts de sucesso ou erro. O loader deve ser visualmente coeso com o design.
