@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain, BarChart3, Compass, Palette, Sparkles, Send } from "lucide-react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NeuralStatusBar } from "@/components/neural/NeuralStatusBar";
+import { transmuteText } from "@/lib/services/transmutationService";
+import { toast } from "sonner";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
 type Depth = "superficial" | "moderado" | "profundo";
@@ -64,12 +66,29 @@ export function MainTransmutador() {
   const [input, setInput] = useState("");
   const [category, setCategory] = useState<Category>("analitico");
   const [depth, setDepth] = useState<Depth>("profundo");
+  const [isLoading, setIsLoading] = useState(false);
+  const [transmutationResult, setTransmutationResult] = useState<string | null>(null);
 
-  const handleTransmutate = () => {
-    // [Theseu/MainTransmutador] Fase 1: apenas log visual
-    console.log("[Theseu/Transmutador] Input:", input);
-    console.log("[Theseu/Transmutador] Category:", category);
-    console.log("[Theseu/Transmutador] Depth:", depth);
+  const handleTransmutate = async () => {
+    setIsLoading(true);
+    setTransmutationResult(null);
+    try {
+      const result = await transmuteText({
+        input,
+        category,
+        depth: depths.findIndex((d) => d.value === depth) + 1,
+        model: 'gemini-1.5-flash',
+      });
+      setTransmutationResult(result);
+      toast.success("Transmutação concluída com sucesso!");
+    } catch (error: any) {
+      console.error("[Theseu/Transmutador] Erro na transmutação:", error);
+      toast.error("Falha na transmutação.", {
+        description: error.message || "Não foi possível conectar com a IA. Tente novamente.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const selectedCategory = categories.find((c) => c.value === category);
@@ -125,6 +144,7 @@ export function MainTransmutador() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Digite seus pensamentos, ideias ou sentimentos aqui... A IA irá refiná-los simbolicamente."
                 className="min-h-[120px] bg-background/50 border-border/50 focus:border-primary resize-none text-base"
+                disabled={isLoading}
               />
               <div className="text-right text-xs text-muted-foreground">
                 {input.length} caracteres
@@ -136,7 +156,7 @@ export function MainTransmutador() {
               <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--symbiosis-purple))]">
                 Categoria Simbólica
               </label>
-              <Select value={category} onValueChange={(v) => setCategory(v as Category)}>
+              <Select value={category} onValueChange={(v) => setCategory(v as Category)} disabled={isLoading}>
                 <SelectTrigger className="w-full bg-background/50 border-border/50">
                   <SelectValue>
                     <div className="flex items-center gap-2">
@@ -181,6 +201,7 @@ export function MainTransmutador() {
                     onSelect={() => setDepth(d.value)}
                     title={d.title}
                     description={d.description}
+                    disabled={isLoading}
                   />
                 ))}
               </div>
@@ -189,12 +210,21 @@ export function MainTransmutador() {
             {/* Transmutate Button */}
             <Button
               onClick={handleTransmutate}
-              disabled={!input.trim()}
-              className="w-full h-14 text-lg font-semibold bg-[hsl(var(--symbiosis-purple))] hover:bg-[hsl(var(--symbiosis-purple))]/90 text-white glow-symbiosis transition-all duration-300 hover:scale-[1.02]"
+              disabled={!input.trim() || isLoading}
+              className="w-full h-14 text-lg font-semibold bg-[hsl(var(--symbiosis-purple))] hover:bg-[hsl(var(--symbiosis-purple))]/90 text-white glow-symbiosis transition-all duration-300 hover:scale-[1.02] flex items-center justify-center gap-3"
             >
-              <Sparkles className="w-5 h-5" />
-              Transmutar para Theseu
-              <Send className="w-5 h-5" />
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Transmutando...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-5 h-5" />
+                  Transmutar para Theseu
+                  <Send className="w-5 h-5" />
+                </>
+              )}
             </Button>
           </div>
         </div>
