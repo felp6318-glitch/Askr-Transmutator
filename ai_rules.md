@@ -11,8 +11,8 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 - **Frontend:** React 18 + TypeScript + Tailwind + Framer Motion + Zustand  
 - **Backend:** Supabase (PostgreSQL, Edge Functions, Auth anônima, RLS ativo)  
 - **AI Integration:** APIs diretas (ex: Google Gemini API, com fallback Claude e GPT-4)  
+- **UI:** shadcn-ui, Radix, Lucide, animações suaves; acessível (WCAG AA); responsiva  
 - **Deploy:** Vercel + Supabase
-- **UI:** Radix + Lucide + animações suaves; acessível (WCAG AA); responsiva  
 - **Design:** cores simbióticas (verde neural, azul IA, roxo simbiose)  
 - **Estilo de código:** ESLint + Prettier; nomes em inglês; UI em pt-BR  
 - **Armazenamento temporário:** [Planejado] Redis (cache de contexto simbiótico)
@@ -25,9 +25,9 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
   - Adicionar colunas com default/nullable  
   - Nunca renomear ou remover colunas/tabelas sem migração aprovada  
 - **APIs:** preservar contratos e tipos das Edge Functions (`/transmute`)  
-- **Módulos críticos:** `transmutationService`, `calculateSymbiosis`, `Edge Functions`  
+- **Módulos críticos:** `transmutationService.ts`, `authService.ts`, `theseuStore.ts`, `Edge Functions`  
 - **Privacidade:** logs sem PII; secrets apenas via Supabase Secrets  
-- **Segurança:** RLS ativo nas tabelas (`users`, `transmutations`, `symbiosis_patterns`)
+- **Segurança:** RLS ativo em todas as tabelas com dados de usuário (`users`, `transmutations`, `symbiosis_patterns`)
 
 ---
 
@@ -65,16 +65,21 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 
 ## Roadmap (3 Fases)
 
-### Fase 1 — Ativação Mínima Viável
+### Fase 1 — Ativação Mínima Viável (Em Andamento)
+*Objetivo: Realizar a primeira transmutação real de ponta a ponta.*
+- **[ ] Auth:** Ativar a autenticação anônima na inicialização do aplicativo para obter um `user_id`.
+- **[ ] UI:** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`.
+- **[ ] Backend:** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (ex: Google Gemini), usando secrets do Supabase.
+- **[ ] UI:** Exibir o resultado da transmutação (output da IA) na interface.
+- **[ ] Backend:** Após receber o output, salvar a transmutação completa (`input`, `output`, `user_id`, etc.) na tabela `transmutations`.
+- **[ ] UI:** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations`.
 
 ### Fase 2 — Consciência Simbiótica
-- Estados neurais reativos (input real-time).  
-- Multi-model fallback (Gemini → Claude → GPT-4).  
-- Aprendizado leve de estilo (`symbiosis_patterns`).
+- Estados neurais reativos (feedback de digitação em tempo real).  
+- Multi-model fallback (Gemini → Claude → GPT-4) na Edge Function.  
+- Aprendizado leve de estilo, salvando padrões na tabela `symbiosis_patterns`.
 
 ### Fase 3 — Polimento Neural
-- Animações contextuais (typewriter, pulse, fade-in).  
+- Animações contextuais (typewriter, pulse, fade-in) para o output da IA.  
 - Feedback sensorial (som, háptico, notificações).  
-- UX responsivo, PWA, dark mode automático.
-
----
+- UX totalmente responsivo, PWA, dark mode automático.
