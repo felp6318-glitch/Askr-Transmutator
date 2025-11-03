@@ -8,8 +8,8 @@ const corsHeaders = {
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-// Usando o modelo 'gemini-1.5-flash'.
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+// [CORREÇÃO] Usando o modelo 'gemini-2.5-flash'.
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
 // [NOVO] Matriz de Temperatura Simbiótica
 const temperatureMatrix = {
