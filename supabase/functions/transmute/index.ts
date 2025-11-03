@@ -8,8 +8,16 @@ const corsHeaders = {
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-// Usando o modelo 'gemini-2.5-flash'.
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+// Usando o modelo 'gemini-1.5-flash'.
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+
+// [NOVO] Matriz de Temperatura Simbiótica
+const temperatureMatrix = {
+  analitico: { superficial: 0.2, moderado: 0.4, profundo: 0.6 },
+  visionario: { superficial: 0.7, moderado: 0.8, profundo: 0.9 },
+  criativo: { superficial: 0.8, moderado: 0.9, profundo: 1.0 },
+  filosofico: { superficial: 0.3, moderado: 0.5, profundo: 0.7 },
+};
 
 // Função para construir o prompt simbiótico - v3.0
 function buildSymbioticPrompt(input: string, category: string, depth: string): string {
@@ -105,6 +113,10 @@ serve(async (req) => {
 
     console.log('[Askr/Transmute] Recebido:', { input, category, depth, model });
 
+    // [ALTERADO] Lógica de Seleção Dinâmica de Temperatura
+    const temperature = temperatureMatrix[category]?.[depth] ?? 0.7;
+    console.log(`[Askr/Transmute] Matriz de Temperatura: Categoria=${category}, Profundidade=${depth}, Temp=${temperature}`);
+
     // 2. Construção do Prompt
     const prompt = buildSymbioticPrompt(input, category, depth);
 
@@ -115,7 +127,8 @@ serve(async (req) => {
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.7,
+          // [ALTERADO] Integração da temperatura dinâmica
+          temperature: temperature,
           topK: 1,
           topP: 1,
           maxOutputTokens: 65536,
