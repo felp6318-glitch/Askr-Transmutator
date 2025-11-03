@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2 } from "lucide-react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -105,6 +105,22 @@ export function MainTransmutador() {
       });
     } finally {
       setIsLoading(false);
+    }
+  };
+  
+  const handleCopy = async () => {
+    if (transmutationResult) {
+      try {
+        await navigator.clipboard.writeText(transmutationResult);
+        toast.success("Copiado!", {
+          description: "O Output Simbiótico foi copiado para a área de transferência.",
+        });
+      } catch (err) {
+        console.error("Falha ao copiar:", err);
+        toast.error("Falha ao copiar.", {
+          description: "Seu navegador pode não suportar a API de Clipboard.",
+        });
+      }
     }
   };
 
@@ -254,11 +270,22 @@ export function MainTransmutador() {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="mt-8 bg-card/50 backdrop-blur-xl rounded-2xl border border-border/50 p-6 md:p-8 shadow-2xl"
             >
-              <div className="flex items-center gap-3 mb-4">
-                <Sparkles className="w-6 h-6 text-[hsl(var(--symbiosis-purple))]" />
-                <h3 className="text-2xl font-bold text-foreground">
-                  Output Simbiótico
-                </h3>
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-6 h-6 text-[hsl(var(--symbiosis-purple))]" />
+                  <h3 className="text-2xl font-bold text-foreground">
+                    Output Simbiótico
+                  </h3>
+                </div>
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={handleCopy}
+                  className="text-muted-foreground hover:text-[hsl(var(--symbiosis-purple))] transition-colors"
+                  aria-label="Copiar resultado"
+                >
+                  <Copy className="w-5 h-5" />
+                </Button>
               </div>
               <div className="prose prose-invert max-w-none text-lg text-foreground/90 italic leading-relaxed">
                 <p>{transmutationResult}</p>
