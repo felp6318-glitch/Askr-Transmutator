@@ -10,7 +10,7 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 
 - **Frontend:** React 18 + TypeScript + Tailwind + Framer Motion + Zustand  
 - **Backend:** Supabase (PostgreSQL, Edge Functions, Auth por E-mail/Senha, RLS ativo)  
-- **AI Integration:** APIs diretas (Google Gemini 2.5 Flash obrigatório, com fallback Claude e GPT-4)  
+- **AI Integration:** APIs diretas (Google Gemini 2.5 Flash obrigatório, com fallback Claude e gpt-5-2025-08-07)  
 - **UI:** shadcn-ui, Radix, Lucide, animações suaves; acessível (WCAG AA); responsiva  
 - **Deploy:** Vercel + Supabase
 - **Design:** cores simbióticas (verde neural, azul IA, roxo simbiose)  
