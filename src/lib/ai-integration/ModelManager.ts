@@ -1,4 +1,5 @@
-// [Theseu/ModelManager] Simulação de status dos modelos de IA
+// [Theseu/ModelManager] Integração real com a Edge Function de health check
+import { supabase } from '@/integrations/supabase/client';
 
 export interface AiModel {
   name: 'Gemini' | 'Claude' | 'GPT-4';
@@ -7,32 +8,36 @@ export interface AiModel {
   icon: string;
 }
 
+// [Askr/ModelManager] Estado padrão em caso de falha na comunicação com a Edge Function
+const defaultOfflineStatus: AiModel[] = [
+    { name: 'Gemini', status: 'offline', latencyMs: 0, icon: '🧬' },
+    { name: 'Claude', status: 'offline', latencyMs: 0, icon: '🧠' },
+    { name: 'GPT-4', status: 'offline', latencyMs: 0, icon: '🤖' }
+];
+
 /**
- * [Theseu/ModelManager] Retorna status simulado dos modelos
- * Futura integração real com APIs
+ * [Theseu/ModelManager] Busca o status real dos modelos de IA
+ * chamando a Edge Function 'model-health-check'.
  */
 export const getModelStatus = async (): Promise<AiModel[]> => {
-  // Simular delay de rede
-  await new Promise(resolve => setTimeout(resolve, 300));
+  try {
+    console.log('[Askr/ModelManager] Invocando health check dos modelos...');
+    const { data, error } = await supabase.functions.invoke('model-health-check');
 
-  return [
-    {
-      name: 'Gemini',
-      status: 'connected',
-      latencyMs: Math.floor(Math.random() * 100) + 50,
-      icon: '🧬'
-    },
-    {
-      name: 'Claude',
-      status: Math.random() > 0.7 ? 'degraded' : 'connected',
-      latencyMs: Math.floor(Math.random() * 150) + 60,
-      icon: '🧠'
-    },
-    {
-      name: 'GPT-4',
-      status: Math.random() > 0.8 ? 'offline' : 'connected',
-      latencyMs: Math.floor(Math.random() * 120) + 70,
-      icon: '🤖'
+    if (error) {
+      console.error('[Askr/ModelManager] Erro ao invocar a função de health check:', error.message);
+      return defaultOfflineStatus;
     }
-  ];
+
+    if (!Array.isArray(data)) {
+        console.error('[Askr/ModelManager] A função de health check retornou um formato de dados inválido.');
+        return defaultOfflineStatus;
+    }
+    
+    console.log('[Askr/ModelManager] Status dos modelos recebido:', data);
+    return data as AiModel[];
+  } catch (error: any) {
+    console.error('[Askr/ModelManager] Erro inesperado durante o health check:', error.message);
+    return defaultOfflineStatus;
+  }
 };
