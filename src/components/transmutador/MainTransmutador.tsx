@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw } from "lucide-react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/select";
 import { NeuralStatusBar } from "@/components/neural/NeuralStatusBar";
 import { transmuteText, saveTransmutation } from "@/lib/services/transmutationService";
+import { logout } from "@/lib/services/authService";
 import { toast } from "sonner";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
@@ -124,6 +125,13 @@ export function MainTransmutador() {
     }
   };
 
+  const handleLogout = async () => {
+    await logout();
+    toast.info("Sessão encerrada.", {
+      description: "Você foi desconectado da interface simbiótica.",
+    });
+  };
+
   const selectedCategory = categories.find((c) => c.value === category);
 
   return (
@@ -148,6 +156,17 @@ export function MainTransmutador() {
             </p>
           </div>
         </div>
+        
+        {/* Botão de Logout */}
+        <Button 
+          variant="ghost" 
+          size="icon" 
+          onClick={handleLogout}
+          className="text-muted-foreground hover:text-destructive transition-colors"
+          aria-label="Sair da sessão"
+        >
+          <LogOut className="w-5 h-5" />
+        </Button>
       </header>
 
       {/* Main Content */}
