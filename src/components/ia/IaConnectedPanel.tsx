@@ -15,8 +15,8 @@ export function IaConnectedPanel({ isVisible }: IaConnectedPanelProps) {
   useEffect(() => {
     if (isVisible) {
       loadModels();
-      // [Theseu/IaConnectedPanel] Atualizar status a cada 5 segundos
-      const interval = setInterval(loadModels, 5000);
+      // [Askr/Correction] Intervalo de atualização aumentado para 30 segundos para evitar rate limiting (erro 429).
+      const interval = setInterval(loadModels, 30000);
       return () => clearInterval(interval);
     }
   }, [isVisible]);
