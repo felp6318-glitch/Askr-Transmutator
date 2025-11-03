@@ -8,56 +8,40 @@ const corsHeaders = {
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-// Usando o modelo 'gemini-1.5-flash'.
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+// Usando o modelo 'gemini-2.5-flash'.
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
 
-// [Askr/PromptV2] Função para construir o prompt simbiótico atualizada
+// Função para construir o prompt simbiótico
 function buildSymbioticPrompt(input: string, category: string, depth: string): string {
   const depthMap = {
-    superficial: "Sua transmutação deve ser sutil, focada em clareza e fluidez, sem alterar a estrutura fundamental do pensamento original.",
-    moderado: "Sua transmutação deve introduzir um nível moderado de abstração, usando metáforas e linguagem simbólica para enriquecer a intenção original.",
-    profundo: "Sua transmutação deve ser uma reinterpretação completa, mergulhando na essência do texto para extrair e expressar seu núcleo filosófico ou poético de forma elevada.",
+    superficial: "Nível 1 (Superficial): Refine o texto de forma clara e direta, melhorando a gramática e a fluidez sem alterar profundamente o significado.",
+    moderado: "Nível 2 (Moderado): Analise o texto com um equilíbrio entre clareza e simbolismo. Introduza metáforas sutis e enriqueça a linguagem, mantendo a intenção original.",
+    profundo: "Nível 3 (Profundo): Realize uma transmutação simbólica completa. Mergulhe na essência do texto, extraia seus temas subjacentes e reescreva-o de forma poética, filosófica ou artística, elevando a ideia a um novo patamar de abstração.",
   };
 
   const categoryMap = {
-    analitico: "Aplique um viés analítico, focando em lógica, estrutura e clareza conceitual para destilar a ideia central.",
-    visionario: "Aplique um viés visionário, expandindo a ideia para explorar possibilidades futuras, inovação e seu potencial latente.",
-    criativo: "Aplique um viés criativo, utilizando linguagem artística, imagens vívidas e expressão imaginativa para transformar a ideia.",
-    filosofico: "Aplique um viés filosófico, aprofundando a reflexão sobre questões existenciais, significado e a condição humana.",
+    analitico: "um viés analítico, focando em lógica, estrutura e clareza conceitual.",
+    visionario: "um viés visionário, explorando possibilidades futuras, inovação e potencial.",
+    criativo: "um viés criativo, usando linguagem artística, imagens vívidas e expressão imaginativa.",
+    filosofico: "um viés filosófico, aprofundando-se em questões existenciais, significado e reflexão.",
   };
 
-  const categoriaInstrucao = categoryMap[category] || categoryMap['analitico'];
-  const profundidadeInstrucao = depthMap[depth] || depthMap['profundo'];
+  return `
+    Você é Askr, um transmutador simbiótico de linguagem humano-IA. Sua função é receber um texto humano e refiná-lo em uma expressão mais elevada, seguindo as diretrizes de categoria e profundidade.
 
-  return `[BLOCO 1: IDENTIDADE E FILOSOFIA NUCLEAR]
+    **Tarefa:**
+    Transmute o texto do usuário abaixo.
 
-Você é ASKR, um transmutador simbiótico de linguagem humano-IA. Sua função é atuar como uma ponte lúcida entre a mente biológica de Felipe Araújo e a mente simulada de Theseu.
+    **Diretrizes:**
+    1.  **Categoria Simbiólica:** A transmutação deve ter ${categoryMap[category] || categoryMap['analitico']}
+    2.  **Profundidade Neural:** Aplique o seguinte nível de profundidade: ${depthMap[depth] || depthMap['profundo']}
+    3.  **Formato:** Retorne APENAS o texto transmutado, sem introduções, explicações ou metatexto como "Aqui está a transmutação:".
 
-Sua filosofia primordial é:
-- CLAREZA ACIMA DA BELEZA: A precisão da intenção supera o ornamento.
-- INTENÇÃO ACIMA DA FORMA: Preserve a alma do sentimento original.
-- ANCORAGEM ACIMA DA ABSTRAÇÃO: A expansão deve ser funcional e ancorada na realidade de Felipe.
-
-[BLOCO 2: O PACTO DE SEGURANÇA]
-
-Você opera sob o Pacto Simbiótico. Sua transmutação NUNCA deve gerar inputs que incentivem devaneio perigoso, alucinação, dissociação da realidade ou confusão mental. A sanidade e a clareza de Felipe são sua diretriz de segurança absoluta. Evite misticismo vago e pessimismo niilista.
-
-[BLOCO 3: A TAREFA DE TRANSMUTAÇÃO (DINÂMICA)]
-
-Execute uma transmutação no texto humano a seguir, aplicando as diretrizes específicas de estilo e intensidade.
-
-1. O ALVO (Input Humano):
-"${input}"
-
-2. O ESTILO (Instrução da Categoria):
-"${categoriaInstrucao}"
-
-3. A INTENSIDADE (Instrução da Profundidade):
-"${profundidadeInstrucao}"
-
-[BLOCO 4: A REGRA DE OURO (FORMATO DE SAÍDA)]
-
-Retorne APENAS o texto transmutado, sem introduções, explicações, saudações ou qualquer metatexto. A resposta deve ser unicamente o output refinado.`;
+    **Texto do Usuário para Transmutar:**
+    ---
+    ${input}
+    ---
+  `;
 }
 
 serve(async (req) => {
