@@ -16,7 +16,6 @@ async function pingGemini() {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
   if (!apiKey) return { status: 'offline', latencyMs: 0 };
 
-  // [MODIFICADO] Atualizado para o modelo correto
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`;
   const body = {
     contents: [{ parts: [{ text: "ping" }] }],
@@ -46,8 +45,8 @@ async function pingOpenAI() {
 
   const url = 'https://api.openai.com/v1/chat/completions';
   const body = {
-    // [MODIFICADO] Atualizado para o modelo correto
-    model: "gpt-5-2025-08-07",
+    // [CORRIGIDO] Atualizado para um modelo OpenAI válido e existente: gpt-4o
+    model: "gpt-4o",
     max_tokens: 1,
     messages: [{ role: "user", content: "ping" }],
   };
@@ -78,14 +77,13 @@ serve(async (req) => {
   }
 
   try {
-    // [MODIFICADO] Removido Claude, mantendo apenas Gemini e OpenAI
     const modelPings = [pingGemini(), pingOpenAI()];
     const results = await Promise.allSettled(modelPings);
 
-    // [MODIFICADO] Atualizado para os nomes de exibição corretos
+    // [CORRIGIDO] Atualizado para o nome de exibição correto
     const modelDefinitions = [
       { name: 'Gemini 2.5 Pro', icon: '🧬' },
-      { name: 'GPT-5', icon: '🤖' },
+      { name: 'GPT-4o', icon: '🤖' },
     ];
 
     const healthStatus = results.map((result, index) => {
@@ -95,7 +93,6 @@ serve(async (req) => {
         const finalStatus = status === 'connected' && latencyMs > DEGRADED_THRESHOLD ? 'degraded' : status;
         return { ...model, status: finalStatus, latencyMs: Math.round(latencyMs) };
       }
-      // Handle rejected promises or unexpected empty values
       return { ...model, status: 'offline', latencyMs: 0 };
     });
 

@@ -88,7 +88,6 @@ serve(async (req) => {
   try {
     const { input, category, depth, model } = await req.json();
     
-    // Validação de Input
     if (!input || typeof input !== 'string' || input.trim().length === 0) {
       return new Response(JSON.stringify({ error: 'O campo "input" é obrigatório.' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400
@@ -106,7 +105,6 @@ serve(async (req) => {
     const prompt = buildSymbioticPrompt(input, category, depth);
     let output = '';
 
-    // [NOVO] Despachante de Modelos
     if (model === 'gemini-2.5-pro') {
       if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY não está configurada.');
       
@@ -132,7 +130,7 @@ serve(async (req) => {
       const data = await response.json();
       output = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    } else if (model === 'gpt-5-2025-08-07') {
+    } else if (model === 'gpt-4o') { // [CORRIGIDO]
       if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY não está configurada.');
 
       const API_URL = 'https://api.openai.com/v1/chat/completions';
@@ -143,7 +141,7 @@ serve(async (req) => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          model: 'gpt-5-2025-08-07',
+          model: 'gpt-4o', // [CORRIGIDO]
           messages: [{ role: 'user', content: prompt }],
           temperature: temperature,
           max_tokens: 4096,

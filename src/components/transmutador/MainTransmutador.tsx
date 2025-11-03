@@ -19,8 +19,8 @@ import { debounce } from "@/lib/utils";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
 type Depth = "superficial" | "moderado" | "profundo";
-// [NOVO] Tipo para os modelos de IA
-type AiModel = "gemini-2.5-pro" | "gpt-5-2025-08-07";
+// [CORRIGIDO] Tipo para os modelos de IA
+type AiModel = "gemini-2.5-pro" | "gpt-4o";
 
 const categories = [
   {
@@ -67,7 +67,7 @@ const depths = [
   },
 ];
 
-// [NOVO] Definições dos modelos de IA para o seletor
+// [CORRIGIDO] Definições dos modelos de IA para o seletor
 const aiModels = [
   {
     value: "gemini-2.5-pro" as AiModel,
@@ -76,9 +76,9 @@ const aiModels = [
     icon: "🧬",
   },
   {
-    value: "gpt-5-2025-08-07" as AiModel,
-    label: "GPT-5",
-    description: "Modelo da OpenAI, robusto para tarefas complexas.",
+    value: "gpt-4o" as AiModel,
+    label: "GPT-4o",
+    description: "Modelo mais recente da OpenAI, com alta performance.",
     icon: "🤖",
   },
 ];
@@ -87,7 +87,6 @@ export function MainTransmutador() {
   const [input, setInput] = useState("");
   const [category, setCategory] = useState<Category>("analitico");
   const [depth, setDepth] = useState<Depth>("profundo");
-  // [NOVO] Estado para o modelo de IA selecionado
   const [model, setModel] = useState<AiModel>("gemini-2.5-pro");
   const [isLoading, setIsLoading] = useState(false);
   const [transmutationResult, setTransmutationResult] = useState<string | null>(null);
@@ -122,7 +121,7 @@ export function MainTransmutador() {
         input,
         category,
         depth,
-        model, // [MODIFICADO] Passando o modelo selecionado
+        model,
       });
       setTransmutationResult(result);
       toast.success("Transmutação concluída com sucesso!");
@@ -133,7 +132,7 @@ export function MainTransmutador() {
           output: result,
           category,
           depth,
-          model, // [MODIFICADO] Passando o modelo para salvar no histórico
+          model,
         });
       } catch (saveError: any) {
         console.error("[Askr/Transmutador] Erro ao salvar transmutação:", saveError);
@@ -252,7 +251,7 @@ export function MainTransmutador() {
               </div>
             </div>
 
-            {/* [NOVO] Seletor de Modelo de IA */}
+            {/* Seletor de Modelo de IA */}
             <div className="space-y-2">
               <label className="text-sm font-medium uppercase tracking-wider text-foreground flex items-center gap-2">
                 <Bot className="w-4 h-4" />

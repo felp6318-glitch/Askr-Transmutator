@@ -2,8 +2,8 @@
 import { create } from 'zustand';
 
 type NeuralStatus = 'idle' | 'processing' | 'done';
-// [MODIFICADO] Atualizando os identificadores de modelo para a fonte da verdade
-type AIModel = 'gemini-2.5-pro' | 'gpt-5-2025-08-07';
+// [CORRIGIDO] Atualizando para um modelo OpenAI válido
+type AIModel = 'gemini-2.5-pro' | 'gpt-4o';
 
 interface TheseuState {
   neuralStatus: NeuralStatus;
@@ -27,12 +27,10 @@ interface TheseuState {
 
 export const useTheseuStore = create<TheseuState>((set) => ({
   neuralStatus: 'idle',
-  // [MODIFICADO] Atualizando o modelo padrão
   activeModel: 'gemini-2.5-pro',
   user: null,
   symbiosisPattern: null,
   
-  // Estados neurais simbólicos
   isNeuralActive: false,
   isIaConnected: false,
   isSymbiosisActive: false,
