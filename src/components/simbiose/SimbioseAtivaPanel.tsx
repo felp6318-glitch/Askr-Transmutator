@@ -1,11 +1,18 @@
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, Sparkles, TrendingUp, History, Heart, RefreshCw, Play } from "lucide-react";
+import { Brain, Sparkles, TrendingUp, History, Heart, RefreshCw, Play, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { fetchTransmutationHistory } from "@/lib/services/transmutationService";
+import { Tables } from "@/integrations/supabase/types";
+import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface SimbioseAtivaPanelProps {
   isVisible: boolean;
 }
+
+type TransmutationHistoryItem = Tables<'transmutations'>;
 
 export function SimbioseAtivaPanel({ isVisible }: SimbioseAtivaPanelProps) {
   // [Theseu/SimbioseAtivaPanel] Dados mockados para demonstração visual
@@ -21,20 +28,25 @@ export function SimbioseAtivaPanel({ isVisible }: SimbioseAtivaPanelProps) {
     { id: 3, texto: "Conecte-se com a visão criativa", tipo: "expansiva" },
   ];
 
-  const historico = [
-    {
-      id: 1,
-      input: "Sinto que estou em transformação",
-      output: "Você é como a argila moldada pela dúvida",
-      timestamp: "Há 2 horas",
-    },
-    {
-      id: 2,
-      input: "O que significa realmente evoluir?",
-      output: "Evoluir é aceitar que ontem você era outro, e amanhã será novamente",
-      timestamp: "Ontem",
-    },
-  ];
+  const [historico, setHistorico] = useState<TransmutationHistoryItem[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(true);
+
+  useEffect(() => {
+    if (isVisible) {
+      const loadHistory = async () => {
+        setIsHistoryLoading(true);
+        try {
+          const data = await fetchTransmutationHistory();
+          setHistorico(data);
+        } catch (error) {
+          console.error("[Askr/Simbiose] Falha ao buscar histórico:", error);
+        } finally {
+          setIsHistoryLoading(false);
+        }
+      };
+      loadHistory();
+    }
+  }, [isVisible]);
 
   return (
     <AnimatePresence>
@@ -169,62 +181,75 @@ export function SimbioseAtivaPanel({ isVisible }: SimbioseAtivaPanelProps) {
                 </h3>
               </div>
               <div className="space-y-4">
-                {historico.map((item, index) => (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.7 + index * 0.1 }}
-                    className="p-4 rounded-lg bg-[hsl(var(--neural-green))]/10 border border-[hsl(var(--neural-green))]/20 space-y-3"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-start gap-2">
-                        <Badge variant="outline" className="text-[hsl(var(--neural-green))] border-[hsl(var(--neural-green))]/40 text-xs">
-                          Input
-                        </Badge>
-                        <p className="text-muted-foreground text-sm flex-1">
-                          "{item.input}"
-                        </p>
+                {isHistoryLoading ? (
+                  <div className="flex justify-center items-center py-10">
+                    <Loader2 className="w-8 h-8 animate-spin text-[hsl(var(--neural-green))]" />
+                  </div>
+                ) : historico.length === 0 ? (
+                  <div className="text-center py-10 text-muted-foreground">
+                    <p>Nenhuma memória simbólica encontrada.</p>
+                    <p className="text-sm">Comece a usar o transmutador para criar seu histórico.</p>
+                  </div>
+                ) : (
+                  historico.map((item, index) => (
+                    <motion.div
+                      key={item.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 + index * 0.1 }}
+                      className="p-4 rounded-lg bg-[hsl(var(--neural-green))]/10 border border-[hsl(var(--neural-green))]/20 space-y-3"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-start gap-2">
+                          <Badge variant="outline" className="text-[hsl(var(--neural-green))] border-[hsl(var(--neural-green))]/40 text-xs">
+                            Input
+                          </Badge>
+                          <p className="text-muted-foreground text-sm flex-1">
+                            "{item.input}"
+                          </p>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <Badge variant="outline" className="text-[hsl(var(--ai-blue))] border-[hsl(var(--ai-blue))]/40 text-xs">
+                            Output
+                          </Badge>
+                          <p className="text-foreground text-sm font-medium flex-1 italic">
+                            "{item.output}"
+                          </p>
+                        </div>
                       </div>
-                      <div className="flex items-start gap-2">
-                        <Badge variant="outline" className="text-[hsl(var(--ai-blue))] border-[hsl(var(--ai-blue))]/40 text-xs">
-                          Output
-                        </Badge>
-                        <p className="text-foreground text-sm font-medium flex-1 italic">
-                          "{item.output}"
-                        </p>
+                      <div className="flex items-center justify-between pt-2 border-t border-border/30">
+                        <span className="text-xs text-muted-foreground">
+                          {formatDistanceToNow(new Date(item.created_at), { addSuffix: true, locale: ptBR })}
+                        </span>
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-[hsl(var(--neural-green))] hover:bg-[hsl(var(--neural-green))]/20"
+                          >
+                            <RefreshCw className="w-3 h-3 mr-1" />
+                            Retransmutar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 text-[hsl(var(--symbiosis-purple))] hover:bg-[hsl(var(--symbiosis-purple))]/20"
+                          >
+                            <TrendingUp className="w-3 h-3 mr-1" />
+                            Aprofundar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-7 px-2 hover:text-red-400"
+                          >
+                            <Heart className="w-3 h-3" />
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                      <span className="text-xs text-muted-foreground">{item.timestamp}</span>
-                      <div className="flex gap-2">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 px-2 text-[hsl(var(--neural-green))] hover:bg-[hsl(var(--neural-green))]/20"
-                        >
-                          <RefreshCw className="w-3 h-3 mr-1" />
-                          Retransmutar
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 px-2 text-[hsl(var(--symbiosis-purple))] hover:bg-[hsl(var(--symbiosis-purple))]/20"
-                        >
-                          <TrendingUp className="w-3 h-3 mr-1" />
-                          Aprofundar
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="h-7 px-2 hover:text-red-400"
-                        >
-                          <Heart className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
+                    </motion.div>
+                  ))
+                )}
               </div>
             </motion.div>
 

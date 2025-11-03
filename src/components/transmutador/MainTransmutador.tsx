@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy } from "lucide-react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -167,9 +167,21 @@ export function MainTransmutador() {
           <div className="space-y-6">
             {/* Textarea */}
             <div className="space-y-2">
-              <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--ai-blue))]">
-                Input Humano
-              </label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--ai-blue))]">
+                  Input Humano
+                </label>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setInput("")}
+                  disabled={!input || isLoading}
+                  className="h-7 w-7 text-muted-foreground hover:text-primary"
+                  aria-label="Limpar input"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </Button>
+              </div>
               <Textarea
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
