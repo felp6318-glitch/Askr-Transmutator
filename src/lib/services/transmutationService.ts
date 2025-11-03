@@ -9,11 +9,13 @@ interface TransmuteParams {
   model: string;
 }
 
+// [MODIFICADO] Adicionado 'model' para garantir a persistência correta
 interface SaveTransmutationParams {
   input: string;
   output: string;
   category: string;
-  depth: string; // Alterado de number para string para corresponder ao estado do componente
+  depth: string;
+  model: string;
 }
 
 // 🚀 TRANSMUTAR TEXTO – Chamada via Edge Function
@@ -41,9 +43,9 @@ export async function transmuteText({ input, category, depth, model }: Transmute
 }
 
 // 💾 GRAVAR TRANSMUTAÇÃO – Supabase
-export async function saveTransmutation({ input, output, category, depth }: SaveTransmutationParams) {
+// [MODIFICADO] A função agora recebe o modelo usado na transmutação
+export async function saveTransmutation({ input, output, category, depth, model }: SaveTransmutationParams) {
   const user = useTheseuStore.getState().user;
-  const model = useTheseuStore.getState().activeModel;
 
   if (!user) {
     console.error('[Askr/DB] Usuário não autenticado');
@@ -66,7 +68,7 @@ export async function saveTransmutation({ input, output, category, depth }: Save
     output,
     category,
     depth: depthAsInteger,
-    model,
+    model, // [MODIFICADO] Usando o modelo passado como parâmetro
   });
 
   if (error) {

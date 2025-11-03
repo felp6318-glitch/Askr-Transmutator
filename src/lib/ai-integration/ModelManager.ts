@@ -2,17 +2,18 @@
 import { supabase } from '@/integrations/supabase/client';
 
 export interface AiModel {
-  name: 'Gemini' | 'Claude' | 'GPT-4';
+  // [MODIFICADO] Nomes de exibição atualizados para consistência com a UI
+  name: 'Gemini 2.5 Pro' | 'GPT-5';
   status: 'connected' | 'degraded' | 'offline';
   latencyMs: number;
   icon: string;
 }
 
 // [Askr/ModelManager] Estado padrão em caso de falha na comunicação com a Edge Function
+// [MODIFICADO] Removido Claude, atualizado para os novos modelos
 const defaultOfflineStatus: AiModel[] = [
-    { name: 'Gemini', status: 'offline', latencyMs: 0, icon: '🧬' },
-    { name: 'Claude', status: 'offline', latencyMs: 0, icon: '🧠' },
-    { name: 'GPT-4', status: 'offline', latencyMs: 0, icon: '🤖' }
+    { name: 'Gemini 2.5 Pro', status: 'offline', latencyMs: 0, icon: '🧬' },
+    { name: 'GPT-5', status: 'offline', latencyMs: 0, icon: '🤖' }
 ];
 
 /**

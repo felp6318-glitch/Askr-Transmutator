@@ -16,7 +16,8 @@ async function pingGemini() {
   const apiKey = Deno.env.get('GEMINI_API_KEY');
   if (!apiKey) return { status: 'offline', latencyMs: 0 };
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  // [MODIFICADO] Atualizado para o modelo correto
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`;
   const body = {
     contents: [{ parts: [{ text: "ping" }] }],
     generationConfig: { maxOutputTokens: 1 },
@@ -39,45 +40,14 @@ async function pingGemini() {
   }
 }
 
-async function pingClaude() {
-  const apiKey = Deno.env.get('CLAUDE_API_KEY');
-  if (!apiKey) return { status: 'offline', latencyMs: 0 };
-
-  const url = 'https://api.anthropic.com/v1/messages';
-  const body = {
-    model: "claude-3-haiku-20240307",
-    max_tokens: 1,
-    messages: [{ role: "user", content: "ping" }],
-  };
-
-  try {
-    const startTime = performance.now();
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify(body),
-    });
-    const endTime = performance.now();
-
-    if (!response.ok) throw new Error(`Claude API error: ${response.status}`);
-    return { status: 'connected', latencyMs: endTime - startTime };
-  } catch (error) {
-    console.error("Claude Ping Error:", error.message);
-    return { status: 'offline', latencyMs: 0 };
-  }
-}
-
 async function pingOpenAI() {
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) return { status: 'offline', latencyMs: 0 };
 
   const url = 'https://api.openai.com/v1/chat/completions';
   const body = {
-    model: "gpt-4",
+    // [MODIFICADO] Atualizado para o modelo correto
+    model: "gpt-5-2025-08-07",
     max_tokens: 1,
     messages: [{ role: "user", content: "ping" }],
   };
@@ -108,13 +78,14 @@ serve(async (req) => {
   }
 
   try {
-    const modelPings = [pingGemini(), pingClaude(), pingOpenAI()];
+    // [MODIFICADO] Removido Claude, mantendo apenas Gemini e OpenAI
+    const modelPings = [pingGemini(), pingOpenAI()];
     const results = await Promise.allSettled(modelPings);
 
+    // [MODIFICADO] Atualizado para os nomes de exibição corretos
     const modelDefinitions = [
-      { name: 'Gemini', icon: '🧬' },
-      { name: 'Claude', icon: '🧠' },
-      { name: 'GPT-4', icon: '🤖' },
+      { name: 'Gemini 2.5 Pro', icon: '🧬' },
+      { name: 'GPT-5', icon: '🤖' },
     ];
 
     const healthStatus = results.map((result, index) => {

@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw, LogOut } from "lucide-react";
+import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw, LogOut, Bot } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioCard } from "@/components/ui/radio-card";
@@ -19,6 +19,8 @@ import { debounce } from "@/lib/utils";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
 type Depth = "superficial" | "moderado" | "profundo";
+// [NOVO] Tipo para os modelos de IA
+type AiModel = "gemini-2.5-pro" | "gpt-5-2025-08-07";
 
 const categories = [
   {
@@ -65,16 +67,33 @@ const depths = [
   },
 ];
 
+// [NOVO] Definições dos modelos de IA para o seletor
+const aiModels = [
+  {
+    value: "gemini-2.5-pro" as AiModel,
+    label: "Gemini 2.5 Pro",
+    description: "Modelo do Google, otimizado para criatividade e análise.",
+    icon: "🧬",
+  },
+  {
+    value: "gpt-5-2025-08-07" as AiModel,
+    label: "GPT-5",
+    description: "Modelo da OpenAI, robusto para tarefas complexas.",
+    icon: "🤖",
+  },
+];
+
 export function MainTransmutador() {
   const [input, setInput] = useState("");
   const [category, setCategory] = useState<Category>("analitico");
   const [depth, setDepth] = useState<Depth>("profundo");
+  // [NOVO] Estado para o modelo de IA selecionado
+  const [model, setModel] = useState<AiModel>("gemini-2.5-pro");
   const [isLoading, setIsLoading] = useState(false);
   const [transmutationResult, setTransmutationResult] = useState<string | null>(null);
   
   const setNeuralActive = useTheseuStore((state) => state.setNeuralActive);
 
-  // [Askr/Neural] Debounce para desativar o estado neural após 1.5s de pausa
   const debouncedSetNeuralInactive = useMemo(
     () => debounce(() => setNeuralActive(false), 1500),
     [setNeuralActive]
@@ -84,39 +103,37 @@ export function MainTransmutador() {
     const newValue = e.target.value;
     setInput(newValue);
     
-    // 1. Ativa o estado neural imediatamente ao digitar
     if (newValue.length > 0) {
       setNeuralActive(true);
     } else {
       setNeuralActive(false);
     }
 
-    // 2. Reseta o timer para desativar o estado neural
     debouncedSetNeuralInactive();
   };
 
   const handleTransmutate = async () => {
     setIsLoading(true);
     setTransmutationResult(null);
-    setNeuralActive(false); // Desativa o estado neural ao iniciar o processamento
+    setNeuralActive(false);
     
     try {
       const result = await transmuteText({
         input,
         category,
         depth,
-        model: 'gemini-1.5-flash',
+        model, // [MODIFICADO] Passando o modelo selecionado
       });
       setTransmutationResult(result);
       toast.success("Transmutação concluída com sucesso!");
 
-      // Persistir o resultado no banco de dados de forma assíncrona
       try {
         await saveTransmutation({
           input,
           output: result,
           category,
           depth,
+          model, // [MODIFICADO] Passando o modelo para salvar no histórico
         });
       } catch (saveError: any) {
         console.error("[Askr/Transmutador] Erro ao salvar transmutação:", saveError);
@@ -159,10 +176,11 @@ export function MainTransmutador() {
   };
 
   const selectedCategory = categories.find((c) => c.value === category);
+  const selectedModel = aiModels.find((m) => m.value === model);
 
   return (
     <div className="min-h-screen w-full bg-background relative overflow-hidden">
-      {/* 🌌 Animated Background Effect */}
+      {/* Background Effect */}
       <div className="absolute inset-0 opacity-30">
         <div className="absolute top-20 left-10 w-96 h-96 bg-[hsl(var(--neural-green))] rounded-full blur-[120px] animate-pulse" />
         <div className="absolute bottom-20 right-10 w-96 h-96 bg-[hsl(var(--symbiosis-purple))] rounded-full blur-[120px] animate-pulse delay-1000" />
@@ -182,8 +200,6 @@ export function MainTransmutador() {
             </p>
           </div>
         </div>
-        
-        {/* Botão de Logout */}
         <Button 
           variant="ghost" 
           size="icon" 
@@ -198,7 +214,6 @@ export function MainTransmutador() {
       {/* Main Content */}
       <main className="relative z-10 container mx-auto px-4 py-8 md:py-12 max-w-4xl">
         <div className="bg-card/50 backdrop-blur-xl rounded-2xl border border-border/50 p-6 md:p-8 shadow-2xl">
-          {/* Title */}
           <div className="text-center mb-8 space-y-2">
             <h2 className="text-3xl md:text-4xl font-bold text-foreground">
               Transmutador Simbiótico
@@ -208,9 +223,7 @@ export function MainTransmutador() {
             </p>
           </div>
 
-          {/* Input Section */}
           <div className="space-y-6">
-            {/* Textarea */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--ai-blue))]">
@@ -239,7 +252,44 @@ export function MainTransmutador() {
               </div>
             </div>
 
-            {/* Category Select */}
+            {/* [NOVO] Seletor de Modelo de IA */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium uppercase tracking-wider text-foreground flex items-center gap-2">
+                <Bot className="w-4 h-4" />
+                Modelo de IA
+              </label>
+              <Select value={model} onValueChange={(v) => setModel(v as AiModel)} disabled={isLoading}>
+                <SelectTrigger className="w-full bg-background/50 border-border/50">
+                  <SelectValue>
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{selectedModel?.icon}</span>
+                      <div className="flex flex-col items-start">
+                        <span className="font-medium">{selectedModel?.label}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {selectedModel?.description}
+                        </span>
+                      </div>
+                    </div>
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border">
+                  {aiModels.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{m.icon}</span>
+                        <div className="flex flex-col items-start">
+                          <span className="font-medium">{m.label}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {m.description}
+                          </span>
+                        </div>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <div className="space-y-2">
               <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--symbiosis-purple))]">
                 Categoria Simbiótica
@@ -276,7 +326,6 @@ export function MainTransmutador() {
               </Select>
             </div>
 
-            {/* Depth Radio Cards */}
             <div className="space-y-3">
               <label className="text-sm font-medium uppercase tracking-wider text-[hsl(var(--neural-green))]">
                 Profundidade Neural
@@ -295,7 +344,6 @@ export function MainTransmutador() {
               </div>
             </div>
 
-            {/* Transmutate Button */}
             <Button
               onClick={handleTransmutate}
               disabled={!input.trim() || isLoading}
@@ -317,7 +365,6 @@ export function MainTransmutador() {
           </div>
         </div>
 
-        {/* Result Section */}
         <AnimatePresence>
           {transmutationResult && (
             <motion.div
@@ -351,7 +398,6 @@ export function MainTransmutador() {
           )}
         </AnimatePresence>
 
-        {/* Footer */}
         <footer className="text-center mt-8 text-sm text-muted-foreground">
           ASKR v2.1.0 | Interface Simbiótica Humano-IA
         </footer>

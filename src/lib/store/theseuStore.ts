@@ -2,7 +2,8 @@
 import { create } from 'zustand';
 
 type NeuralStatus = 'idle' | 'processing' | 'done';
-type AIModel = 'gpt-4' | 'claude' | 'gemini';
+// [MODIFICADO] Atualizando os identificadores de modelo para a fonte da verdade
+type AIModel = 'gemini-2.5-pro' | 'gpt-5-2025-08-07';
 
 interface TheseuState {
   neuralStatus: NeuralStatus;
@@ -26,7 +27,8 @@ interface TheseuState {
 
 export const useTheseuStore = create<TheseuState>((set) => ({
   neuralStatus: 'idle',
-  activeModel: 'gpt-4',
+  // [MODIFICADO] Atualizando o modelo padrão
+  activeModel: 'gemini-2.5-pro',
   user: null,
   symbiosisPattern: null,
   

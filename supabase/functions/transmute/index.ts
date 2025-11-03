@@ -1,5 +1,5 @@
 // @ts-nocheck
-// [Askr/EdgeFunction] Transmutação Simbiótica IA - Versão com API Real (Google Gemini)
+// [Askr/EdgeFunction] Transmutação Simbiótica IA - v2 com Despachante de Modelos
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -8,10 +8,9 @@ const corsHeaders = {
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-// [CORREÇÃO] Usando o modelo 'gemini-2.5-flash'.
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+const OPENAI_API_KEY = Deno.env.get('OPENAI_API_KEY');
 
-// [NOVO] Matriz de Temperatura Simbiótica
+// Matriz de Temperatura Simbiótica (aplicável a ambos os modelos)
 const temperatureMatrix = {
   analitico: { superficial: 0.2, moderado: 0.4, profundo: 0.6 },
   visionario: { superficial: 0.7, moderado: 0.8, profundo: 0.9 },
@@ -19,7 +18,7 @@ const temperatureMatrix = {
   filosofico: { superficial: 0.3, moderado: 0.5, profundo: 0.7 },
 };
 
-// Função para construir o prompt simbiótico - v3.0
+// Prompt Simbiótico v3.0 (unificado para ambos os modelos)
 function buildSymbioticPrompt(input: string, category: string, depth: string): string {
   const depthMap = {
     superficial: "Nível 1 (Superficial): Refine o texto de forma clara e direta, melhorando a gramática e a fluidez sem alterar profundamente o significado.",
@@ -82,82 +81,96 @@ Retorne APENAS o texto transmutado, sem introduções, explicações ou qualquer
 }
 
 serve(async (req) => {
-  // Handle CORS preflight
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
-  }
-
-  // Verificar se a chave de API está configurada
-  if (!GEMINI_API_KEY) {
-    console.error('[Askr/Transmute] Erro: GEMINI_API_KEY não está configurada.');
-    return new Response(
-      JSON.stringify({ error: 'Configuração do servidor incompleta.' }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 }
-    );
   }
 
   try {
     const { input, category, depth, model } = await req.json();
     
-    // 1. Validação de Input
+    // Validação de Input
     if (!input || typeof input !== 'string' || input.trim().length === 0) {
       return new Response(JSON.stringify({ error: 'O campo "input" é obrigatório.' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400
       });
     }
-    if (input.length > 5000) {
-      return new Response(JSON.stringify({ error: 'O input não pode exceder 5000 caracteres.' }), {
+    if (!model) {
+      return new Response(JSON.stringify({ error: 'O campo "model" é obrigatório.' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400
       });
     }
 
     console.log('[Askr/Transmute] Recebido:', { input, category, depth, model });
 
-    // [ALTERADO] Lógica de Seleção Dinâmica de Temperatura
     const temperature = temperatureMatrix[category]?.[depth] ?? 0.7;
-    console.log(`[Askr/Transmute] Matriz de Temperatura: Categoria=${category}, Profundidade=${depth}, Temp=${temperature}`);
-
-    // 2. Construção do Prompt
     const prompt = buildSymbioticPrompt(input, category, depth);
+    let output = '';
 
-    // 3. Chamada à API do Gemini
-    const response = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          // [ALTERADO] Integração da temperatura dinâmica
-          temperature: temperature,
-          topK: 1,
-          topP: 1,
-          maxOutputTokens: 65536,
+    // [NOVO] Despachante de Modelos
+    if (model === 'gemini-2.5-pro') {
+      if (!GEMINI_API_KEY) throw new Error('GEMINI_API_KEY não está configurada.');
+      
+      const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${GEMINI_API_KEY}`;
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: temperature,
+            topK: 1,
+            topP: 1,
+            maxOutputTokens: 8192,
+          },
+        }),
+      });
+
+      if (!response.ok) {
+        const errorBody = await response.text();
+        throw new Error(`Falha na API Gemini: ${response.status} ${errorBody}`);
+      }
+      const data = await response.json();
+      output = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    } else if (model === 'gpt-5-2025-08-07') {
+      if (!OPENAI_API_KEY) throw new Error('OPENAI_API_KEY não está configurada.');
+
+      const API_URL = 'https://api.openai.com/v1/chat/completions';
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${OPENAI_API_KEY}`,
+          'Content-Type': 'application/json',
         },
-      }),
-    });
+        body: JSON.stringify({
+          model: 'gpt-5-2025-08-07',
+          messages: [{ role: 'user', content: prompt }],
+          temperature: temperature,
+          max_tokens: 4096,
+        }),
+      });
 
-    if (!response.ok) {
-      const errorBody = await response.text();
-      console.error('[Askr/Transmute] Erro da API Gemini:', response.status, errorBody);
-      throw new Error(`Falha na comunicação com a IA: ${response.statusText}`);
+      if (!response.ok) {
+        const errorBody = await response.text();
+        throw new Error(`Falha na API OpenAI: ${response.status} ${errorBody}`);
+      }
+      const data = await response.json();
+      output = data.choices?.[0]?.message?.content;
+
+    } else {
+      throw new Error(`Modelo de IA desconhecido: ${model}`);
     }
 
-    const data = await response.json();
-    
-    // 4. Extração da Resposta
-    const output = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
     if (!output) {
-      console.error('[Askr/Transmute] Resposta da IA em formato inesperado:', JSON.stringify(data, null, 2));
       throw new Error('A IA retornou uma resposta vazia ou em formato inválido.');
     }
 
     console.log('[Askr/Transmute] Transmutação concluída.');
-
     return new Response(
       JSON.stringify({ output }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
+
   } catch (error) {
     console.error('[Askr/Transmute] Erro:', error);
     const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido na transmutação';
