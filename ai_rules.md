@@ -1,7 +1,7 @@
 ## Objetivo do Produto
 
 Construir o **Askr**, um transmutador simbiótico humano-IA que transforma entradas textuais humanas em expressões refinadas (poéticas, analíticas ou filosóficas), usando múltiplos modelos de IA em pipeline cooperativo.  
-**Objetivo imediato:** ativar transmutador IA funcional com chamada real via **Edge Function + Supabase**, usando **APIs diretas (`gemini-2.5-flash` e `gpt-5-2025-08-07` obrigatórios)**.  
+**Objetivo imediato:** ativar transmutador IA funcional com chamada real via **Edge Function + Supabase**, usando **APIs diretas (`gemini-2.5-pro` e `gpt-5-2025-08-07` obrigatórios)**.  
 Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS ≥8.
 
 ---
@@ -11,7 +11,7 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 - **Frontend:** React 18 + TypeScript + Tailwind + Framer Motion + Zustand  
 - **Backend:** Supabase (PostgreSQL, Edge Functions, Auth por E-mail/Senha, RLS ativo)  
 - **AI Integration (Fonte da Verdade):** A integração de IA deve usar **exclusivamente** os seguintes identificadores de modelo. Esta é a diretriz final e não deve ser alterada sem a aprovação explícita do gestor do projeto.
-    - **Google:** `gemini-2.5-flash`
+    - **Google:** `gemini-2.5-pro`
     - **OpenAI:** `gpt-5-2025-08-07`
 - **UI:** shadcn-ui, Radix, Lucide, animações suaves; acessível (WCAG AA); responsiva  
 - **Deploy:** Vercel + Supabase
@@ -28,7 +28,7 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 - **Backend:** Banco de dados Supabase com tabelas (`users`, `transmutations`, `symbiosis_patterns`) e RLS ativo.
 - **Auth:** **Autenticação por E-mail/Senha funcional.** O `SessionProvider` garante que o `user_id` persistente seja usado.
 - **Serviços:** Estrutura de serviços (`transmutationService`) completa.
-- **Transmutação IA (Real):** A Edge Function `transmute` está implementada, utiliza o modelo **`gemini-2.5-flash`**, aplica a **Matriz de Temperatura Simbiótica** e usa a **Mente Simbiótica v3.0** (prompt detalhado).
+- **Transmutação IA (Real):** A Edge Function `transmute` está implementada, utiliza o modelo **`gemini-2.5-pro`**, aplica a **Matriz de Temperatura Simbiótica** e usa a **Mente Simbiótica v3.0** (prompt detalhado).
 - **Persistência:** O `transmutationService` salva o input/output na tabela `transmutations` após uma transmutação bem-sucedida.
 - **Histórico Simbiótico (UI):** O `SimbioseAtivaPanel` agora busca e exibe o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`, garantindo a recuperação da memória do usuário autenticado.
 
@@ -51,7 +51,7 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 
 #### **Tarefas Técnicas:**
 1.  **Auth:** Ativar a autenticação por E-mail/Senha e garantir a persistência do `user_id`. **(CONCLUÍDO)**
-2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (`gemini-2.5-flash`). **(CONCLUÍDO)**
+2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (`gemini-2.5-pro`). **(CONCLUÍDO)**
 3.  **UI (Transmutador):** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`. **(CONCLUÍDO)**
 4.  **UI (Resultado):** Exibir o resultado da transmutação. **(CONCLUÍDO)**
 5.  **Backend (Persistência):** Salvar a transmutação completa na tabela `transmutations`. **(CONCLUÍDO)**
@@ -64,9 +64,9 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 
 #### **Tarefas Técnicas:**
 1.  **Estados Neurais Reativos:** Detectar digitação no `Textarea` para atualizar o estado no Zustand, refletindo visualmente a atividade neural. **(CONCLUÍDO)**
-2.  **Multi-Model Fallback Real:** Implementar lógica de fallback na Edge Function (ex: tentar `gemini-2.5-flash`, se falhar, tentar `gpt-5-2025-08-07`).
+2.  **Multi-Model Fallback Real:** Implementar lógica de fallback na Edge Function (ex: tentar `gemini-2.5-pro`, se falhar, tentar `gpt-5-2025-08-07`).
 3.  **Aprendizado de Estilo (MVP):** Após uma transmutação bem-sucedida, extrair palavras-chave e tom do input/output e salvar na tabela `symbiosis_patterns`. Usar esses dados para enriquecer prompts futuros.
-4.  **Monitoramento Real:** Atualizar `ModelManager` para fazer "health checks" reais nas APIs de IA (`gemini-2.5-flash`, `gpt-5-2025-08-07`) e exibir o status no `IaConnectedPanel`.
+4.  **Monitoramento Real:** Atualizar `ModelManager` para fazer "health checks" reais nas APIs de IA (`gemini-2.5-pro`, `gpt-5-2025-08-07`) e exibir o status no `IaConnectedPanel`.
 
 ---
 
