@@ -9,7 +9,7 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 ## Stack e Preferências
 
 - **Frontend:** React 18 + TypeScript + Tailwind + Framer Motion + Zustand  
-- **Backend:** Supabase (PostgreSQL, Edge Functions, Auth anônima, RLS ativo)  
+- **Backend:** Supabase (PostgreSQL, Edge Functions, Auth por E-mail/Senha, RLS ativo)  
 - **AI Integration:** APIs diretas (Google Gemini 2.5 Flash obrigatório, com fallback Claude e GPT-4)  
 - **UI:** shadcn-ui, Radix, Lucide, animações suaves; acessível (WCAG AA); responsiva  
 - **Deploy:** Vercel + Supabase
@@ -24,20 +24,19 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 ### ✅ **Funcional e Operacional**
 - **UI/UX:** Estrutura visual completa, responsiva, com sistema de design simbiótico (cores, animações) e navegação entre estados (`neural`/`ai`/`symbiosis`).
 - **Backend:** Banco de dados Supabase com tabelas (`users`, `transmutations`, `symbiosis_patterns`) e RLS ativo.
-- **Estado:** Zustand store configurado.
-- **Auth:** Login anônimo funcional via `authService`, ativado na inicialização do `App.tsx`, e **funcionalidade de Logout implementada no `MainTransmutador`**.
+- **Auth:** **Autenticação por E-mail/Senha funcional.** O `SessionProvider` garante que o `user_id` persistente seja usado.
 - **Serviços:** Estrutura de serviços (`transmutationService`) completa.
 - **Transmutação IA (Real):** A Edge Function `transmute` está implementada, utiliza o modelo **Gemini 2.5 Flash**, aplica a **Matriz de Temperatura Simbiótica** e usa a **Mente Simbiótica v3.0** (prompt detalhado).
 - **Persistência:** O `transmutationService` salva o input/output na tabela `transmutations` após uma transmutação bem-sucedida.
+- **Histórico Simbiótico (UI):** O `SimbioseAtivaPanel` agora busca e exibe o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`, garantindo a recuperação da memória do usuário autenticado.
 
 ### ⚠️ **Mockup/Placeholder (Simulado)**
 - **Monitoramento de IA:** O `IaConnectedPanel` exibe status e latência simulados do `ModelManager`.
-- **Histórico Simbiótico:** O `SimbioseAtivaPanel` utiliza dados *hardcoded* para aprendizados/recomendações e não busca o histórico real do banco de dados.
 - **Padrões de Simbiose:** A tabela `symbiosis_patterns` existe, mas não é utilizada.
+- **Aprendizados/Recomendações:** O `SimbioseAtivaPanel` utiliza dados *hardcoded* para aprendizados/recomendações.
 
 ### ❌ **Planejado mas Não Implementado**
-- **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`. (Próxima tarefa)
-- **Inteligência Reativa:** Sem monitoramento de input em tempo real (WebSocket/SSE) ou aprendizado de estilo do usuário.
+- **Inteligência Reativa:** Sem monitoramento de input em tempo real (WebSocket/SSE) ou aprendizado de estilo do usuário. (PRÓXIMA TAREFA)
 - **Cache:** Redis para cache contextual não implementado.
 - **Fallback de Modelos:** O fallback entre modelos de IA é apenas visual, sem lógica real.
 
@@ -46,27 +45,23 @@ Métrica de sucesso: latência média <3s; taxa de retorno 60%+ em 7 dias; NPS �
 ## Roadmap Simbiótico
 
 ### 🚀 Fase 1 — Ativação Mínima Viável (CONCLUÍDA)
-*Objetivo: Realizar a primeira transmutação real de ponta a ponta.*
+*Objetivo: Realizar a primeira transmutação real de ponta a ponta e garantir a persistência da memória.*
 
 #### **Tarefas Técnicas:**
-1.  **Auth:** Ativar a autenticação anônima na inicialização do aplicativo para obter um `user_id`. **(CONCLUÍDO)**
-2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (Gemini 2.5 Flash), usando secrets do Supabase. **(CONCLUÍDO)**
-3.  **UI (Transmutador):** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`, que por sua vez invoca a Edge Function. Implementar estados de loading. **(CONCLUÍDO)**
-4.  **UI (Resultado):** Exibir o resultado da transmutação (output da IA) na interface, com uma animação sutil. **(CONCLUÍDO)**
-5.  **Backend (Persistência):** Após receber o output, chamar `saveTransmutation` para salvar a transmutação completa (`input`, `output`, `user_id`, etc.) na tabela `transmutations`. **(CONCLUÍDO)**
-6.  **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`. **(PENDENTE)**
-
-#### **Pontos de Atenção:**
-- **UX:** Usar `sonner` para toasts de sucesso ou erro. O loader deve ser visualmente coeso com o design.
-- **Segurança:** Validar e limitar o tamanho do input na Edge Function.
+1.  **Auth:** Ativar a autenticação por E-mail/Senha e garantir a persistência do `user_id`. **(CONCLUÍDO)**
+2.  **Backend (Edge Function):** Substituir a simulação na Edge Function `transmute` por uma chamada real a uma API de IA (Gemini 2.5 Flash). **(CONCLUÍDO)**
+3.  **UI (Transmutador):** Conectar o formulário `MainTransmutador` para chamar o `transmutationService`. **(CONCLUÍDO)**
+4.  **UI (Resultado):** Exibir o resultado da transmutação. **(CONCLUÍDO)**
+5.  **Backend (Persistência):** Salvar a transmutação completa na tabela `transmutations`. **(CONCLUÍDO)**
+6.  **UI (Histórico):** Conectar o `SimbioseAtivaPanel` para buscar e exibir o histórico real da tabela `transmutations` usando `fetchTransmutationHistory`. **(CONCLUÍDO)**
 
 ---
 
-### 🌐 Fase 2 — Consciência Simbiótica
+### 🌐 Fase 2 — Consciência Simbiótica (INICIANDO)
 *Objetivo: Implementar inteligência real e adaptação ao usuário.*
 
 #### **Tarefas Técnicas:**
-1.  **Estados Neurais Reativos:** Detectar digitação no `Textarea` para atualizar o estado no Zustand, refletindo visualmente a atividade neural.
+1.  **Estados Neurais Reativos:** Detectar digitação no `Textarea` para atualizar o estado no Zustand, refletindo visualmente a atividade neural. (TAREFA ATUAL)
 2.  **Multi-Model Fallback Real:** Implementar lógica de fallback na Edge Function (ex: tentar Gemini, se falhar, tentar Claude).
 3.  **Aprendizado de Estilo (MVP):** Após uma transmutação bem-sucedida, extrair palavras-chave e tom do input/output e salvar na tabela `symbiosis_patterns`. Usar esses dados para enriquecer prompts futuros.
 4.  **Monitoramento Real:** Atualizar `ModelManager` para fazer "health checks" reais nas APIs de IA e exibir o status no `IaConnectedPanel`.

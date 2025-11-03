@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Brain, BarChart3, Compass, Palette, Sparkles, Send, Loader2, Copy, RefreshCw, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,10 +11,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { NeuralStatusBar } from "@/components/neural/NeuralStatusBar";
 import { transmuteText, saveTransmutation } from "@/lib/services/transmutationService";
 import { logout } from "@/lib/services/authService";
 import { toast } from "sonner";
+import { useTheseuStore } from "@/lib/store/theseuStore";
+import { debounce } from "@/lib/utils";
 
 type Category = "analitico" | "visionario" | "criativo" | "filosofico";
 type Depth = "superficial" | "moderado" | "profundo";
@@ -70,10 +71,35 @@ export function MainTransmutador() {
   const [depth, setDepth] = useState<Depth>("profundo");
   const [isLoading, setIsLoading] = useState(false);
   const [transmutationResult, setTransmutationResult] = useState<string | null>(null);
+  
+  const setNeuralActive = useTheseuStore((state) => state.setNeuralActive);
+
+  // [Askr/Neural] Debounce para desativar o estado neural após 1.5s de pausa
+  const debouncedSetNeuralInactive = useMemo(
+    () => debounce(() => setNeuralActive(false), 1500),
+    [setNeuralActive]
+  );
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.target.value;
+    setInput(newValue);
+    
+    // 1. Ativa o estado neural imediatamente ao digitar
+    if (newValue.length > 0) {
+      setNeuralActive(true);
+    } else {
+      setNeuralActive(false);
+    }
+
+    // 2. Reseta o timer para desativar o estado neural
+    debouncedSetNeuralInactive();
+  };
 
   const handleTransmutate = async () => {
     setIsLoading(true);
     setTransmutationResult(null);
+    setNeuralActive(false); // Desativa o estado neural ao iniciar o processamento
+    
     try {
       const result = await transmuteText({
         input,
@@ -203,7 +229,7 @@ export function MainTransmutador() {
               </div>
               <Textarea
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={handleInputChange}
                 placeholder="Digite seus pensamentos, ideias ou sentimentos aqui... A IA irá refiná-los simbolicamente."
                 className="min-h-[120px] bg-background/50 border-border/50 focus:border-primary resize-none text-base"
                 disabled={isLoading}
