@@ -1,19 +1,14 @@
-// [Askr/Auth] Autenticação anônima simbiótica
+// [Askr/Auth] Autenticação simbiótica
 import { supabase } from '@/integrations/supabase/client';
 import { useTheseuStore } from '@/lib/store/theseuStore';
 
-export async function loginAnonymously() {
-  console.log('[Askr/Auth] Iniciando login anônimo simbiótico...');
-  
-  const { data, error } = await supabase.auth.signInAnonymously();
-  
+export async function logout() {
+  console.log('[Askr/Auth] Desconectando consciência simbiótica...');
+  const { error } = await supabase.auth.signOut();
   if (error) {
-    console.error('[Askr/Auth]', error.message);
-    return null;
+      console.error('[Askr/Auth] Erro ao fazer logout:', error.message);
+  } else {
+      useTheseuStore.getState().setUser(null);
+      console.log('[Askr/Auth] Consciência desconectada.');
   }
-  
-  useTheseuStore.getState().setUser(data.user);
-  console.log('[Askr/Auth] Consciência simbiótica conectada:', data.user.id);
-  
-  return data.user;
 }
